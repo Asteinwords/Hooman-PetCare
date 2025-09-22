@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id // Firebase UID
+  email     String   @unique
+  username  String   @unique
+  createdAt DateTime @default(now())
+  
+  // Relationship to pet profiles
+  petProfiles PetProfile[]
+  
+  @@map("users")
+}
+
+model PetProfile {
+  id            Int      @id @default(autoincrement())
+  userId        String
+  petExperience String?  // "experienced" or "firstTime"
+  petType       String?  // e.g., "Dog", "Cat"
+  petName       String?
+  petBreed      String?
+  petGender     String?  // "Male", "Female", "Unknown"
+  petDOB        DateTime?
+  petWeight     Float?
+  petNeutered   String?  // "Yes", "No", "Unknown"
+  petActivity   String?  // "Low", "Moderate", "High"
+  petConditions Json?    // array of strings
+  petPriorities Json?    // array of strings
+  petRoutines   Json?    // array of strings
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // Relationship to user
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("pet_profiles")
+}
